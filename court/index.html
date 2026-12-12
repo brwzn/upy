@@ -14,6 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{display:flex;flex-direction:column;min-height:100dvh;max-width:560px;margin:0 auto}
+.tabs[hidden]{display:none}
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .tabs button{border:0;background:transparent;min-height:50px;font-size:15px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent}
 .tabs button.s{color:var(--g);font-weight:700;border-bottom-color:var(--g)}
@@ -24,7 +25,7 @@ main{flex:1;padding:14px 16px 24px}
 .go button.lk{background:var(--bg);color:var(--mut)}
 .mock{background:var(--orb);color:var(--or);font-size:12px;text-align:center;padding:4px}
 .cen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60dvh;text-align:center;white-space:pre-line;padding:0 16px}
-.cen b{font-size:17px}.cen span{font-size:14px;color:var(--mut)}
+.cen small{font-size:11px;color:var(--mut);word-break:break-all;max-width:100%}.cen b{font-size:17px}.cen span{font-size:14px;color:var(--mut)}
 .spin{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--g);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .ok{width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;font-size:30px;display:grid;place-items:center}
@@ -110,7 +111,7 @@ input[type=date],select{font:16px inherit;border:1px solid var(--line);border-ra
 /* ===== 本番のつなぎ先（どちらも秘密の値ではありません） ===== */
 const CONFIG = {
   LIFF_ID: '2013136405-UaWHygXl',
-  API_URL: 'YOUR_APPS_SCRIPT_URL'
+  API_URL: 'https://script.google.com/macros/s/AKfycbw17LgWXAc1cLImX73JQCIys8b1eN-Yu30_2ypjvGOxofO0arF6rRAZYLNiSfOLZZrrzg/exec'
 };
 
 const Q = new URLSearchParams(location.search);
@@ -158,6 +159,8 @@ function fail(e) {
   if (e && e.error === 'pending') { $('tabs').hidden = true; center('管理者の許可を待っています', '許可されると、報告できるようになります。'); return; }
   $('tabs').hidden = true;
   center('うまく読み込めませんでした', (e && e.error && e.message) || '通信できる場所で、もう一度開いてください。');
+  const det = e && !e.error ? [e.name, e.code, e.message].filter(Boolean).join(' / ') : '';
+  if (det) $('v').querySelector('.cen').insertAdjacentHTML('beforeend', `<small>原因：${esc(det)}</small>`);
   $('v').querySelector('.cen').insertAdjacentHTML('beforeend', '<button class="retry" id="rt">もう一度読み込む</button>');
   $('rt').onclick = () => location.reload();
 }
