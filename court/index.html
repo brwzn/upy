@@ -253,7 +253,7 @@ function newForm(k) {
 const E = id => st.entries.filter(e => e.id === id);
 const sum = (s, e) => `${ft(e.t)}・${e.k}面・${e.ni ? (e.lt != null && e.lt < e.t ? `照明あり（${ft(e.lt)}）` : '照明あり') : '照明なし'}${s.ppl ? `・${e.p}名・${e.c || '担当未選択'}` : ''}`;
 function item(e, i, n) {
-  const s = S(e.id), nm = s.n + (n > 1 ? `（${i + 1}枠目）` : '');
+  const s = S(e.id), nm = s.n + (n > 1 ? `（${i + 1}コマ目）` : '');
   let o = `<div class="it${e.on ? ' on' : ''}${e.locked ? ' lk' : ''}"><div class="ir"><button class="ih" data-tg="${e.key}" aria-pressed="${!!e.on}"><span class="ck">${e.on ? '✓' : ''}</span><span><b>${esc(nm)}</b>${e.on ? `<small>${esc(sum(s, e))}${e.locked ? `<br>${esc(e.uname)}が報告` : ''}</small>` : ''}</span></button>${e.on && !e.locked ? `<button class="chg" data-ex="${e.key}" aria-expanded="${!!e.ex}">${e.ex ? '閉じる' : '変更'}</button>` : ''}</div>`;
   if (e.on && !e.locked && (e.ex || st.err[e.key])) {
     const oth = e.oth || (e.t != null && [60, 90, 120].indexOf(e.t) < 0);
@@ -272,7 +272,7 @@ function item(e, i, n) {
 function slotHTML(id) {
   const s = S(id), es = E(id), onN = es.filter(e => e.on).length;
   let o = es.map((e, i) => item(e, i, onN > 1 ? onN : 1)).join('');
-  if (s.mu && es.some(e => e.on)) o += `<button class="more" data-add="${id}">＋ ${esc(s.n)}をもう1枠追加</button>`;
+  if (s.mu && es.some(e => e.on)) o += `<button class="more" data-add="${id}">＋ ${esc(s.n)}をもう1コマ追加</button>`;
   return o;
 }
 function rForm() {
@@ -281,20 +281,20 @@ function rForm() {
   const dc = (k, n) => `<button class="dc${st.k === k ? ' s' : ''}" data-dk="${k}"><b>${n}</b><small>${lbl(k)}</small></button>`;
   const od = st.k !== t;
   let h = UPY('right', '今日のコート利用は？') + `<div class="dts">${dc(t, '今日')}<label class="dc dp${od ? ' s' : ''}"><b><i class="ci" aria-hidden="true"></i>${od ? '選んだ日' : 'ほかの日'}</b><small>${od ? lbl(st.k) : 'カレンダーで選ぶ'}</small><input type="date" id="dt" value="${st.k}" aria-label="ほかの日をカレンダーで選ぶ"></label></div>`;
-  if (st.own) h += `<p class="note">入力済みの日です。前回の内容を読み込みました。直して送ると置き換わります。</p>`;
+  if (st.own) h += `<p class="note">入力済みの日です。修正して送ると置き換わります。</p>`;
   h += `<div class="it nu${st.nu ? ' on' : ''}" style="margin-top:14px"><div class="ir"><button class="ih" data-none="1" aria-pressed="${st.nu}"><span class="ck">${st.nu ? '✓' : ''}</span><span><b>コート利用なし</b></span></button></div></div>`;
   if (st.err._) h += `<p class="er" style="margin:0 0 8px">${esc(st.err._)}</p>`;
   const usual = ORD().filter(id => S(id).d.indexOf(w) >= 0), rest = ORD().filter(id => usual.indexOf(id) < 0);
   const shown = rest.filter(id => st.more || E(id).some(e => e.on));
-  if (!usual.length) h += `<p class="grp">使った枠を選ぶ</p>` + ORD().map(slotHTML).join('');
+  if (!usual.length) h += `<p class="grp">選ぶ</p>` + ORD().map(slotHTML).join('');
   else {
-    h += `<p class="grp">${W[w]}曜日によく使う枠</p>` + usual.map(slotHTML).join('');
-    if (shown.length) h += `<p class="grp">その他</p>` + shown.map(slotHTML).join('');
-    if (!st.more && shown.length < rest.length) h += `<button class="more" data-more="1">その他を表示（${rest.length - shown.length}）</button>`;
+    h += `<p class="grp">主な${W[w]}曜日の活動</p>` + usual.map(slotHTML).join('');
+    if (shown.length) h += `<p class="grp">その他の活動</p>` + shown.map(slotHTML).join('');
+    if (!st.more && shown.length < rest.length) h += `<button class="more" data-more="1">その他の活動を表示（${rest.length - shown.length}）</button>`;
   }
-  h += `<p class="lab">メモ（任意）</p><textarea id="mm" class="mm" maxlength="100" placeholder="例：雨で途中終了">${esc(st.memo)}</textarea>`;
+  h += `<p class="lab">メモ（任意）</p><textarea id="mm" class="mm" maxlength="100" placeholder="例：雨天のため1時間で終了">${esc(st.memo)}</textarea>`;
   const n = st.entries.filter(e => e.on && !e.locked).length;
-  show(h, `<button id="sub">${st.nu ? '利用なしで報告する' : n ? `${n}枠を報告する` : (st.own ? 'この日の記録を取り消す' : '報告する')}</button>`);
+  show(h, `<button id="sub">${st.nu ? '利用なしで報告する' : n ? `${n}コマを報告する` : (st.own ? 'この日の記録を取り消す' : '報告する')}</button>`);
   window.scrollTo(0, sy);
   $('mm').oninput = e => { st.memo = e.target.value; };
   $('dt').onchange = e => { if (e.target.value) { openForm(e.target.value); window.scrollTo(0, 0); } };
@@ -314,7 +314,7 @@ $('v').addEventListener('click', e => {
   const tg = t.closest('[data-tg]');
   if (tg) {
     const it = st.entries.find(q => q.key === tg.dataset.tg);
-    if (it.locked) { st.err = { _: `${it.uname}が報告した枠は直せません` }; rForm(); return; }
+    if (it.locked) { st.err = { _: `${it.uname}が報告した内容は直せません` }; rForm(); return; }
     if (it.on) { if (E(it.id).length > 1) st.entries.splice(st.entries.indexOf(it), 1); else { it.on = 0; it.ex = 0; } }
     else { it.on = 1; st.nu = false; if (it.t == null) it.ex = 1; }
     delete st.err[it.key]; delete st.err._; rForm(); return;
@@ -344,7 +344,7 @@ async function submit() {
       if (e.t == null) { st.err[e.key] = '時間を選んでください'; e.ex = 1; }
       else if (s.ppl && !e.c) { st.err[e.key] = '担当を選んでください'; e.ex = 1; }
     });
-    if (!mine.length && !st.own) st.err._ = '使った枠か「コート利用なし」にチェックを入れてください';
+    if (!mine.length && !st.own) st.err._ = '「本日あった活動」か「コート利用なし」にチェックを入れてください';
     if (Object.keys(st.err).length) { rForm(); return; }
   }
   b.disabled = true; b.textContent = '送信中…';
@@ -355,7 +355,7 @@ async function submit() {
     });
     if (!r.ok) { st.err = { _: r.message || '送れませんでした。もう一度送ってください。' }; rForm(); return; }
     const k = st.k;
-    show(`<div class="cen">${UPY('left', /^送信しました/.test(r.message) ? 'ありがとう！グループに共有しておくね！' : 'ありがとう！', 1)}<span>${esc(r.message)}</span></div>`);
+    show(`<div class="cen">${UPY('left', /^後ほど/.test(r.message) ? 'ありがとう！グループに共有しておくね！' : 'ありがとう！', 1)}<span>${esc(r.message)}</span></div>`);
     try { await loadMonth(k.slice(0, 7)); } catch (_) { }
     setTimeout(() => {
       if (!MOCK && window.liff && liff.isInClient()) liff.closeWindow();
@@ -442,7 +442,7 @@ function mockApi(action, data) {
     const k = data.date, rows = MDB.rows.filter(r => r.date === k), mine = me.admin ? rows : rows.filter(r => r.uid === me.uid), others = rows.filter(r => mine.indexOf(r) < 0);
     if (data.none && others.length) return reply({ ok: false, message: 'ほかの人の報告があるため、「コート利用なし」にはできません。' });
     for (const it of data.items) {
-      if (it.rowId && !mine.some(r => r.rowId === it.rowId)) return reply({ ok: false, message: 'ほかの人が報告した枠は直せません。' });
+      if (it.rowId && !mine.some(r => r.rowId === it.rowId)) return reply({ ok: false, message: 'ほかの人が報告した内容は直せません。' });
       const s = slots.find(x => x.id === it.id);
       if (!s.mu && others.some(r => r.id === it.id)) return reply({ ok: false, message: `${s.n}は、すでにほかの人が報告しています。` });
     }
@@ -452,7 +452,7 @@ function mockApi(action, data) {
     dayx.none = data.none ? { name: me.name } : null; dayx.memo = data.memo;
     const op = data.none ? (had ? '修正' : '新規') : (!data.items.length && !others.length) ? '取り消し' : had ? '修正' : '新規';
     MDB.log.push({ at: t + ' ' + new Date().toTimeString().slice(0, 5), who: me.name, a: op, k, d: data.none ? 'コート利用なし' : data.items.map(i => slots.find(s => s.id === i.id).n).join('、') });
-    const message = op === '取り消し' ? '取り消しました' : dayx.shared ? '修正しました\n（グループには流れません）' : data.none ? 'コート利用なしで記録しました' : k >= t ? `送信しました\n${lbl(k)}の21:30に\nグループへ共有します` : '送信しました\n次の21:30に\nグループへ共有します';
+    const message = op === '取り消し' ? '取り消しました' : dayx.shared ? '修正しました\n（グループには流れません）' : data.none ? 'コート利用なしで記録しました' : k >= t ? '後ほどグループへ共有します' : '後ほどグループへ共有します';
     return reply({ ok: true, message });
   }
   return reply({ ok: false, message: '不明な操作です。' });
