@@ -16,7 +16,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{display:flex;flex-direction:column;min-height:100dvh;max-width:560px;margin:0 auto}
 .tabs[hidden]{display:none}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--pan);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .tabs button{border:0;background:transparent;min-height:50px;font-size:15px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent}
 .tabs button.s{color:var(--g);font-weight:700;border-bottom-color:var(--g)}
 main{flex:1;padding:14px 16px 24px}
@@ -37,7 +37,7 @@ main{flex:1;padding:14px 16px 24px}
 <div id="app">
 <div id="mk"></div>
 <header class="hd"><b>コート利用報告</b></header>
-<nav class="tabs" id="tabs" hidden><button data-tab="form">報告する</button><button data-tab="cal">カレンダー</button></nav>
+<nav class="tabs" id="tabs" hidden><button data-tab="form">報告する</button><button data-tab="cal">カレンダー</button><button data-tab="sum">利用状況</button></nav>
 <main id="v"><div class="cen"><div class="upy c"><img src="img/thinking.png" alt=""><p class="bub">確認中…</p></div></div></main>
 <div class="go" id="go" hidden></div>
 </div>
@@ -152,6 +152,22 @@ input[type=date],select,.mm{background:#fff}
 .dd,.hist{background:#fff}
 .dh span{color:var(--ink)}
 .cen span{max-width:22em}
+.ucd{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.ucd h3{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px;font-weight:900}
+.ucd h3 small{margin-left:auto;font-size:12px;font-weight:500;color:var(--mut)}
+.ust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.usv{background:var(--gb);border-radius:12px;padding:9px 12px}
+.usv small{display:block;font-size:12px;color:#6E5A00}.usv b{font-size:26px;font-weight:900;margin-right:3px}
+.ucd.ms0{border:1.5px solid var(--o);background:#FFF4EC}.ucd.ms0 h3{color:var(--or)}
+.ucd.ms0 p{margin:0;font-size:14px;color:var(--ink)}
+.udy{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #F1E8CF;padding:10px 0;color:inherit;font:inherit}
+.udy:first-of-type{border-top:0}
+.udt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.utg{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--y)}
+.utg.no{background:#ECE7DD;color:#6E6455}.utg.miss{background:var(--orb);color:var(--or)}.utg.pre{background:#fff;border:1.5px dashed var(--ink)}
+.uln{display:flex;gap:8px;font-size:13px;color:var(--mut);padding:3px 0 0 10px}.uln span:first-child{flex:1}
+.uln.m{color:#8a7f6c}
+.uem{text-align:center;color:var(--mut);font-size:14px;margin:6px 0}
 </style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <script>
@@ -159,7 +175,8 @@ input[type=date],select,.mm{background:#fff}
 /* ===== 本番のつなぎ先（どちらも秘密の値ではありません） ===== */
 const CONFIG = {
   LIFF_ID: '2013136405-UaWHygXl',
-  API_URL: 'https://script.google.com/macros/s/AKfycbw17LgWXAc1cLImX73JQCIys8b1eN-Yu30_2ypjvGOxofO0arF6rRAZYLNiSfOLZZrrzg/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbw17LgWXAc1cLImX73JQCIys8b1eN-Yu30_2ypjvGOxofO0arF6rRAZYLNiSfOLZZrrzg/exec',
+  START_DATE: '2026-12-01' // この日より前は「未報告」にしない（運用を始めた日）
 };
 
 const Q = new URLSearchParams(location.search);
@@ -218,11 +235,11 @@ function fail(e) {
 function setTab(t) {
   view = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('s', b.dataset.tab === t));
-  if (t === 'form') rForm(); else rCal();
+  if (t === 'form') rForm(); else if (t === 'sum') rSum(); else rCal();
 }
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
-  if (b.dataset.tab === 'form') openForm(st ? st.k : D.today); else setTab('cal');
+  if (b.dataset.tab === 'form') openForm(st ? st.k : D.today); else setTab(b.dataset.tab);
 });
 
 /* ===== 報告画面 ===== */
@@ -372,7 +389,7 @@ function dayS(k) {
   if (k > D.today && (d.rows.length || d.none)) return 'pre';
   if (d.rows.length) return 'ok';
   if (d.none) return 'no';
-  if (k < D.today && D.notifyDays.indexOf(pd(k).getDay()) >= 0) return 'miss';
+  if (k < D.today && (MOCK || !CONFIG.START_DATE || k >= CONFIG.START_DATE) && D.notifyDays.indexOf(pd(k).getDay()) >= 0) return 'miss';
   return '';
 }
 const dt = r => { const s = S(r.id) || { ppl: false }; return `${fs(r.t)}・${r.k}面・${r.ni ? (r.lt != null && r.lt < r.t ? `照明あり（${fs(r.lt)}）` : '照明あり') : '照明なし'}${s.ppl ? `・${r.p}名${r.c ? '・' + r.c : ''}` : ''}`; };
@@ -407,12 +424,50 @@ async function rCal() {
   show(h);
 }
 $('v').addEventListener('click', e => {
-  if (view !== 'cal') return;
+  if (view !== 'cal' && view !== 'sum') return;
   const m = e.target.closest('[data-mv]');
-  if (m) { const [y, mo] = month.split('-').map(Number), d = new Date(y, mo - 1 + +m.dataset.mv, 1); month = key(d).slice(0, 7); rCal(); return; }
+  if (m) { const [y, mo] = month.split('-').map(Number), d = new Date(y, mo - 1 + +m.dataset.mv, 1); month = key(d).slice(0, 7); setTab(view); return; }
+  const g = e.target.closest('[data-go]'); if (g) { sel = g.dataset.go; setTab('cal'); setTimeout(() => { const x = document.querySelector('.dd'); if (x) x.scrollIntoView({ block: 'start' }); }, 0); return; }
+  if (view !== 'cal') return;
   const d = e.target.closest('[data-day]'); if (d) { sel = d.dataset.day; rCal(); return; }
   const ed = e.target.closest('[data-edit]'); if (ed) { openForm(ed.dataset.edit); window.scrollTo(0, 0); }
 });
+
+/* ===== 利用状況 ===== */
+const hr = m => { const v = Math.round(m / 6) / 10; return String(v); };
+function sumRow(r) {
+  const s = S(r.id) || { n: r.id, ppl: false };
+  const nm = s.n + (s.ppl ? `（${[r.c, r.p ? r.p + '名' : ''].filter(Boolean).join('・')}）` : '');
+  const lt = r.ni ? (r.lt != null ? r.lt : r.t) : 0;
+  return `<div class="uln"><span>${esc(nm)}</span><span>${esc(fs(r.t))}・${r.k}面${lt ? '・照明' + esc(fs(lt)) : ''}</span></div>`;
+}
+async function rSum() {
+  if (!D.months[month]) {
+    show(`<div class="cen">${WAIT()}</div>`);
+    try { await loadMonth(month); } catch (e) { fail(e); return; }
+  }
+  if (view !== 'sum') return;
+  const [y, mo] = month.split('-').map(Number), n = new Date(y, mo, 0).getDate(), cur = month === D.today.slice(0, 7);
+  let used = 0, koma = 0, mins = 0, light = 0, list = '';
+  const miss = [];
+  for (let d = 1; d <= n; d++) {
+    const k = key(new Date(y, mo - 1, d)), s = dayS(k), dd = dayOf(k);
+    if (!s) continue;
+    if (s === 'miss') miss.push(k);
+    const rows = dd.rows.slice().sort((a, b) => ORD().indexOf(a.id) - ORD().indexOf(b.id));
+    const dm = rows.reduce((a, r) => a + (+r.t || 0), 0);
+    if (s === 'ok') { used++; koma += rows.length; mins += dm; light += rows.reduce((a, r) => a + (r.ni ? (r.lt != null ? +r.lt : +r.t) : 0), 0); }
+    const tag = s === 'ok' ? `${rows.length}コマ・${hr(dm)}h` : s === 'no' ? '利用なし' : s === 'miss' ? '未報告' : '予定';
+    list += `<button class="udy" data-go="${k}"><span class="udt">${lbl(k)}<span class="utg ${s === 'ok' ? '' : s}">${tag}</span></span>${rows.map(sumRow).join('')}${dd.memo ? `<span class="uln m"><span>メモ：${esc(dd.memo)}</span></span>` : ''}</button>`;
+  }
+  let h = UPY('right', cur ? '今月はこんな感じだよ' : `${mo}月はこんな感じだったよ`) + `<div class="mh"><button data-mv="-1" aria-label="前の月">‹</button><b>${y}年${mo}月</b><button data-mv="1" aria-label="次の月">›</button></div>`;
+  h += `<div class="ucd"><h3>${cur ? '今月' : mo + '月'}の利用状況${cur ? `<small>${esc(lbl(D.today).replace(/（.）/, ''))}時点</small>` : ''}</h3><div class="ust">`
+    + `<div class="usv"><small>利用した日数</small><b>${used}</b>日</div><div class="usv"><small>コマ数</small><b>${koma}</b>コマ</div>`
+    + `<div class="usv"><small>利用時間</small><b>${hr(mins)}</b>時間</div><div class="usv"><small>照明利用時間</small><b>${hr(light)}</b>時間</div></div></div>`;
+  if (miss.length) h += `<div class="ucd ms0"><h3>未報告の日　${miss.length}日</h3><p>${miss.map(k => esc(lbl(k))).join('、')}</p></div>`;
+  h += `<div class="ucd"><h3>${mo}月一覧<small>日付を押すと詳しく</small></h3>${list || '<p class="uem">この月の記録はまだありません</p>'}</div>`;
+  show(h);
+}
 
 /* ===== お試しモード（?mock=1。本物の記録には触れません） ===== */
 let MDB = null;
@@ -472,7 +527,7 @@ function mockApi(action, data) {
     const r = await loadMonth((first || key(new Date())).slice(0, 7));
     $('tabs').hidden = false;
     month = (first || r.today).slice(0, 7);
-    if (Q.get('view') === 'cal') { sel = ''; st = newForm(r.today); setTab('cal'); }
+    if (Q.get('view') === 'cal' || Q.get('view') === 'sum') { sel = ''; st = newForm(r.today); setTab(Q.get('view')); }
     else { if (first && !D.months[first.slice(0, 7)]) await loadMonth(first.slice(0, 7)); st = newForm(first || r.today); setTab('form'); }
   } catch (e) { fail(e); }
 })();
