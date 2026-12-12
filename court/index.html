@@ -2,11 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>コート利用報告</title>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#121513);--ink:light-dark(#1b1f1c,#e9ece9);--mut:light-dark(#5d665f,#a3ada5);--pan:light-dark(#fff,#1d221e);--line:light-dark(#dde2dc,#2f3631);--g:light-dark(#137a4f,#3fbf86);--gb:light-dark(#e2f3ea,#173527);--err:light-dark(#b3261e,#ff8a80);--or:light-dark(#b45309,#ffb062);--orb:light-dark(#fdebd3,#3a2612)}
+:root{color-scheme:light;--bg:#FFF8E1;--ink:#1E1E1E;--mut:#6E6455;--pan:#fff;--line:#EADFC3;--g:#1E1E1E;--gb:#FFF3B8;--err:#C0392B;--or:#C2511A;--orb:#FCE3D3;--y:#F9D017;--o:#E66126}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--pan);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
@@ -35,8 +36,9 @@ main{flex:1;padding:14px 16px 24px}
 <body>
 <div id="app">
 <div id="mk"></div>
+<header class="hd"><b>コート利用報告</b></header>
 <nav class="tabs" id="tabs" hidden><button data-tab="form">報告する</button><button data-tab="cal">カレンダー</button></nav>
-<main id="v"><div class="cen"><div class="spin" aria-hidden="true"></div><span>読み込み中</span></div></main>
+<main id="v"><div class="cen"><div class="upy c"><img src="img/thinking.png" alt=""><p class="bub">確認中…</p></div></div></main>
 <div class="go" id="go" hidden></div>
 </div>
 
@@ -105,6 +107,52 @@ input[type=date],select{font:16px inherit;border:1px solid var(--line);border-ra
 .hist small{font-size:11px;color:var(--mut)}.hist span{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
 </style>
 
+<style>
+body{background:var(--bg)}
+.hd{background:var(--y);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center}
+.hd b{font-size:24px;font-weight:900;letter-spacing:.06em;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff}
+.tabs{padding-top:0;border-bottom:1px solid var(--line)}
+.tabs button{color:var(--mut)}.tabs button.s{color:var(--ink);font-weight:900;border-bottom:3px solid var(--ink)}
+.upy{display:flex;align-items:flex-start;gap:10px;margin:4px 0 14px}
+.av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--y);overflow:hidden}
+.av img{width:100%;height:100%;display:block}
+.ms small{display:block;font-size:11px;color:var(--mut);margin:0 0 3px 4px}
+.bub{position:relative;margin:0;background:#fff;border-radius:18px;padding:9px 14px;font-weight:700;font-size:15px;line-height:1.4;box-shadow:0 0 0 1px var(--line)}
+.ms .bub{box-shadow:none;border-radius:4px 18px 18px 18px}
+.ms .bub::before{content:"";position:absolute;left:-7px;top:0;width:12px;height:12px;background:#fff;clip-path:polygon(100% 0,0 0,100% 100%)}
+.upy.c{flex-direction:column;align-items:center;gap:6px;margin:0}
+.upy.c img{height:150px}.upy.c .bub{margin:0;border:2px solid var(--ink);box-shadow:none}
+.dc{background:#fff;border-radius:999px}
+.dp{position:relative;cursor:pointer;display:inline-block}
+.dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;min-height:0;cursor:pointer}
+.ci{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-1px;border:2px solid currentColor;border-top-width:4px;border-radius:3px}
+.dc.s{background:var(--ink);border:1.5px solid var(--ink);color:var(--y)}.dc.s small{color:var(--y)}
+input[type=date],select,.mm{background:#fff}
+.it{background:#fff;border-color:var(--line)}
+.it.on{border:2px solid var(--y);background:#FFFBE6}
+.ck{color:var(--ink);border-color:#9b9283}
+.it.on .ck{background:var(--y);border-color:var(--ink);color:var(--ink)}
+.it.lk .ck{color:#fff}
+.ih small{color:#7A5C00}
+.chg{color:var(--ink);font-weight:900}
+.op{background:#fff}
+.seg .s{background:var(--ink);color:var(--y)}
+.note{background:var(--gb);color:#5C4A00}
+.go{background:var(--bg);border-top:0}
+.go button{background:var(--y);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-weight:900;font-size:17px}
+.go button:not(.lk):not([disabled])::after{content:" \25B6";font-size:13px;margin-left:6px}
+.go button.lk{border-color:var(--line)}
+.retry,.btn2{border:2px solid var(--ink);color:var(--ink);background:#fff;border-radius:999px;font-weight:900}
+.cc{background:#fff}
+.cc.ok{background:var(--y);color:var(--ink)}
+.cc.no{background:#ECE7DD;color:#7A7266}
+.cc.miss{background:var(--orb);color:var(--or)}
+.cc.pre{border:1.5px dashed var(--ink);color:var(--ink)}
+.cc.sl{outline:2px solid var(--o)}
+.dd,.hist{background:#fff}
+.dh span{color:var(--ink)}
+.cen span{max-width:22em}
+</style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <script>
 {
@@ -151,14 +199,17 @@ function show(html, foot) {
   $('v').innerHTML = html;
   $('go').hidden = !foot; if (foot) $('go').innerHTML = foot;
 }
+const UPY = (img, text, c) => c ? `<div class="upy c"><img src="img/${img}.png" alt=""><p class="bub">${esc(text)}</p></div>`
+  : `<div class="upy"><span class="av"><img src="img/av_${img}.png" alt=""></span><div class="ms"><small>UPY</small><p class="bub">${esc(text)}</p></div></div>`;
+const WAIT = () => UPY('thinking', '確認中…', 1);
 function center(title, sub, icon) {
   $('tabs').hidden = !D || !D.me;
-  show(`<div class="cen">${icon || ''}<b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`);
+  show(`<div class="cen">${icon || ''}${title ? `<b>${esc(title)}</b>` : ''}${sub ? `<span>${esc(sub)}</span>` : ''}</div>`);
 }
 function fail(e) {
-  if (e && e.error === 'pending') { $('tabs').hidden = true; center('管理者の許可を待っています', '許可されると、報告できるようになります。'); return; }
+  if (e && e.error === 'pending') { $('tabs').hidden = true; center('', '許可されると、報告できるようになります。', UPY('front', '管理者の許可を待ってるよ', 1)); return; }
   $('tabs').hidden = true;
-  center('うまく読み込めませんでした', (e && e.error && e.message) || '通信できる場所で、もう一度開いてください。');
+  center('', (e && e.error && e.message) || '通信できる場所で、もう一度開いてください。', UPY('confused', 'うまく読み込めないみたい...', 1));
   const det = e && !e.error ? [e.name, e.code, e.message].filter(Boolean).join(' / ') : '';
   if (det) $('v').querySelector('.cen').insertAdjacentHTML('beforeend', `<small>原因：${esc(det)}</small>`);
   $('v').querySelector('.cen').insertAdjacentHTML('beforeend', '<button class="retry" id="rt">もう一度読み込む</button>');
@@ -181,7 +232,7 @@ function def(s, k) {
 }
 async function openForm(k) {
   if (!D.months[k.slice(0, 7)]) {
-    center('読み込み中', '', '<div class="spin" aria-hidden="true"></div>');
+    center('', '', WAIT());
     try { await loadMonth(k.slice(0, 7)); } catch (e) { fail(e); return; }
   }
   st = newForm(k); setTab('form');
@@ -228,7 +279,8 @@ function rForm() {
   const sy = $('v').scrollTop || window.scrollY;
   const t = D.today, y = addDay(t, -1), w = pd(st.k).getDay();
   const dc = (k, n) => `<button class="dc${st.k === k ? ' s' : ''}" data-dk="${k}"><b>${n}</b><small>${lbl(k)}</small></button>`;
-  let h = `<div class="dts">${dc(t, '今日')}${dc(y, '昨日')}<input type="date" id="dt" value="${st.k}" aria-label="別の日を選ぶ"></div>`;
+  const od = st.k !== t;
+  let h = UPY('right', '今日のコート利用は？') + `<div class="dts">${dc(t, '今日')}<label class="dc dp${od ? ' s' : ''}"><b><i class="ci" aria-hidden="true"></i>${od ? '選んだ日' : 'ほかの日'}</b><small>${od ? lbl(st.k) : 'カレンダーで選ぶ'}</small><input type="date" id="dt" value="${st.k}" aria-label="ほかの日をカレンダーで選ぶ"></label></div>`;
   if (st.own) h += `<p class="note">入力済みの日です。前回の内容を読み込みました。直して送ると置き換わります。</p>`;
   h += `<div class="it nu${st.nu ? ' on' : ''}" style="margin-top:14px"><div class="ir"><button class="ih" data-none="1" aria-pressed="${st.nu}"><span class="ck">${st.nu ? '✓' : ''}</span><span><b>コート利用なし</b></span></button></div></div>`;
   if (st.err._) h += `<p class="er" style="margin:0 0 8px">${esc(st.err._)}</p>`;
@@ -303,12 +355,12 @@ async function submit() {
     });
     if (!r.ok) { st.err = { _: r.message || '送れませんでした。もう一度送ってください。' }; rForm(); return; }
     const k = st.k;
-    show(`<div class="cen"><div class="ok" aria-hidden="true">✓</div><b>${esc(r.message)}</b></div>`);
+    show(`<div class="cen">${UPY('left', /^送信しました/.test(r.message) ? 'ありがとう！グループに共有しておくね！' : 'ありがとう！', 1)}<span>${esc(r.message)}</span></div>`);
     try { await loadMonth(k.slice(0, 7)); } catch (_) { }
     setTimeout(() => {
       if (!MOCK && window.liff && liff.isInClient()) liff.closeWindow();
       else { sel = k; month = k.slice(0, 7); st = newForm(k); setTab('cal'); }
-    }, 1300);
+    }, 2200);
   } catch (err) {
     st.err = { _: '通信できませんでした。電波のよい場所で、もう一度送ってください。' }; rForm();
   }
@@ -326,17 +378,17 @@ function dayS(k) {
 const dt = r => { const s = S(r.id) || { ppl: false }; return `${fs(r.t)}・${r.k}面・${r.ni ? (r.lt != null && r.lt < r.t ? `照明あり（${fs(r.lt)}）` : '照明あり') : '照明なし'}${s.ppl ? `・${r.p}名${r.c ? '・' + r.c : ''}` : ''}`; };
 async function rCal() {
   if (!D.months[month]) {
-    show(`<div class="cen"><div class="spin" aria-hidden="true"></div><span>読み込み中</span></div>`);
+    show(`<div class="cen">${WAIT()}</div>`);
     try { await loadMonth(month); } catch (e) { fail(e); return; }
   }
   const [y, mo] = month.split('-').map(Number), first = new Date(y, mo - 1, 1), days = new Date(y, mo, 0).getDate();
-  let h = `<div class="mh"><button data-mv="-1" aria-label="前の月">‹</button><b>${y}年${mo}月</b><button data-mv="1" aria-label="次の月">›</button></div>`;
+  let h = UPY('helpful', '日付を押すと中身が見られるよ') + `<div class="mh"><button data-mv="-1" aria-label="前の月">‹</button><b>${y}年${mo}月</b><button data-mv="1" aria-label="次の月">›</button></div>`;
   h += `<div class="cal">${[...W].map(d => `<span class="wd">${d}</span>`).join('')}${'<span></span>'.repeat(first.getDay())}`;
   for (let d = 1; d <= days; d++) {
     const k = key(new Date(y, mo - 1, d)), s = dayS(k), dd = dayOf(k);
     h += `<button class="cc ${s}${k === D.today ? ' td' : ''}${k === sel ? ' sl' : ''}" data-day="${k}" aria-label="${lbl(k)}">${d}${dd.rows.length ? `<small>${dd.rows.length}枠</small>` : s === 'no' ? '<small>なし</small>' : s === 'miss' ? '<small>未</small>' : s === 'pre' ? '<small>予定</small>' : ''}</button>`;
   }
-  h += `</div><div class="lg"><span><i style="background:var(--g)"></i>入力済み</span><span><i style="background:var(--mut)"></i>利用なし</span><span><i style="background:var(--or)"></i>未報告</span><span><i style="border:1.5px dashed var(--g)"></i>予定</span></div>`;
+  h += `</div><div class="lg"><span><i style="background:var(--y)"></i>入力済み</span><span><i style="background:#CFC7B8"></i>利用なし</span><span><i style="background:var(--or)"></i>未報告</span><span><i style="border:1.5px dashed var(--ink)"></i>予定</span></div>`;
   if (sel && sel.startsWith(month)) {
     const d = dayOf(sel), s = dayS(sel), cnt = {};
     const st2 = s === 'pre' ? '予定' : d.rows.length ? (d.shared ? '共有済み' : '共有前') : d.none ? 'コート利用なし' : s === 'miss' ? '未報告' : '記録なし';
