@@ -483,6 +483,11 @@ async function rSum() {
   show(h);
 }
 
+function pdfUrl(u) {
+  const id = (String(u).match(/\/d\/([\w-]+)/) || [])[1], gid = (String(u).match(/[#&?]gid=(\d+)/) || [])[1];
+  if (!id) return u;
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=pdf${gid ? '&gid=' + gid : ''}&size=A4&portrait=true&fitw=true&gridlines=false&sheetnames=false&printtitle=false&pagenum=UNDEFINED`;
+}
 async function doExport(m) {
   const mo = +m.slice(5);
   show(`<div class="cen">${UPY('thinking', '書き出し中…', 1)}</div>`);
@@ -490,7 +495,7 @@ async function doExport(m) {
   try { r = await api('export', { month: m }); } catch (e) { r = { ok: false }; }
   if (view !== 'sum') return;
   if (!r.ok) { show(`<div class="cen">${UPY('confused', 'うまく書き出せないみたい...', 1)}<span>${esc(r.message || '通信できる場所で、もう一度ためしてください。')}</span><button class="retry" data-back="1">利用状況に戻る</button></div>`); return; }
-  show(`<div class="cen">${UPY('left', `${mo}月分を書き出したよ！`, 1)}<div class="ucd" style="width:100%;text-align:left"><h3>${mo}月分の書き出し</h3><div class="ust"><div class="usv"><small>コマ数</small><b>${r.count}</b>コマ</div><div class="usv"><small>料金の合計</small><b style="font-size:20px">¥${Number(r.total).toLocaleString()}</b></div></div></div>${r.url ? `<button class="btn2 ex" data-open="${esc(r.url)}">書き出したファイルを開く</button><span style="font-size:12px">ファイルに反映されるまで、少し時間がかかることがあります。1行目の「書き出した日時」で確かめてください。</span>` : '<span>書き出し用のファイルがまだ設定されていません。オーナーに確認してください。</span>'}<button class="retry" data-back="1">利用状況に戻る</button></div>`);
+  show(`<div class="cen">${UPY('left', `${mo}月分を書き出したよ！`, 1)}<div class="ucd" style="width:100%;text-align:left"><h3>${mo}月分の書き出し</h3><div class="ust"><div class="usv"><small>コマ数</small><b>${r.count}</b>コマ</div><div class="usv"><small>料金の合計</small><b style="font-size:20px">¥${Number(r.total).toLocaleString()}</b></div></div></div>${r.url ? `<button class="btn2 ex" data-open="${esc(pdfUrl(r.url))}">PDFでダウンロード</button><button class="btn2" data-open="${esc(r.url)}">スプレッドシートを開く</button><span style="font-size:12px">ファイルに反映されるまで、少し時間がかかることがあります。1行目の「書き出した日時」で確かめてください。</span>` : '<span>書き出し用のファイルがまだ設定されていません。オーナーに確認してください。</span>'}<button class="retry" data-back="1">利用状況に戻る</button></div>`);
 }
 $('v').addEventListener('click', e => {
   if (view !== 'sum') return;
@@ -524,7 +529,7 @@ function mockApi(action, data) {
     Object.keys(MDB.day).filter(k => k.startsWith(m)).forEach(k => { const d = days[k] = days[k] || { rows: [] }; Object.assign(d, { none: MDB.day[k].none || null, memo: MDB.day[k].memo || '', shared: !!MDB.day[k].shared }); });
     return reply({ ok: true, me, today: t, slots, coaches: ['コーチA', 'コーチB', 'コーチC', 'コーチD'], notifyDays: [0, 1, 2, 3, 4, 5, 6], month: m, days, history: MDB.log.filter(l => l.k.startsWith(m)).slice().reverse() });
   }
-  if (action === 'export') return reply(me.manager ? { ok: true, month: data.month, count: MDB.rows.filter(r => r.date.startsWith(data.month)).length, total: 58817, url: 'https://example.com/' } : { ok: false, message: '書き出しは管理者だけができます。' });
+  if (action === 'export') return reply(me.manager ? { ok: true, month: data.month, count: MDB.rows.filter(r => r.date.startsWith(data.month)).length, total: 58817, url: 'https://docs.google.com/spreadsheets/d/EXAMPLE_ID/edit#gid=0' } : { ok: false, message: '書き出しは管理者だけができます。' });
   if (action === 'save') {
     const k = data.date, rows = MDB.rows.filter(r => r.date === k), mine = me.admin ? rows : rows.filter(r => r.uid === me.uid), others = rows.filter(r => mine.indexOf(r) < 0);
     if (data.none && others.length) return reply({ ok: false, message: 'ほかの人の報告があるため、「コート利用なし」にはできません。' });
