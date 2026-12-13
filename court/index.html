@@ -270,7 +270,7 @@ function newForm(k) {
   return { k, entries, nu: !!day.none, memo: day.memo || '', own: own || !!day.none, more: 0, err: {} };
 }
 const E = id => st.entries.filter(e => e.id === id);
-const menT = (e, f) => e.k === 2 && e.k2 != null && e.k2 < e.t ? `2面（2面は${f(e.k2)}）` : `${e.k}面`;
+const menT = (e, f) => e.k === 2 && e.k2 != null && e.k2 < e.t ? `1面${f(e.t - e.k2)}＋2面${f(e.k2)}` : `${e.k}面`;
 const sum = (s, e) => `${ft(e.t)}・${menT(e, ft)}・${e.ni ? (e.lt != null && e.lt < e.t ? `照明あり（${ft(e.lt)}）` : '照明あり') : '照明なし'}${s.ppl ? `・${e.p}名・${e.c || '担当未選択'}` : ''}`;
 function item(e, i, n) {
   const s = S(e.id), nm = s.n + (n > 1 ? `（${i + 1}コマ目）` : '');
@@ -281,7 +281,11 @@ function item(e, i, n) {
     o += `<div class="op"><div class="rw"><span>時間</span>${sg('t', [[60, '1h', e.t === 60 && !oth], [90, '1.5h', e.t === 90 && !oth], [120, '2h', e.t === 120 && !oth], ['o', 'その他', oth]])}</div>`;
     if (oth) o += `<div class="rw"><span></span><select data-sel="${e.key}" aria-label="時間を選ぶ"><option value="">時間を選ぶ</option>${Array.from({ length: 24 }, (_, j) => (j + 1) * 15).map(v => `<option value="${v}"${e.t === v ? ' selected' : ''}>${ft(v)}</option>`).join('')}</select></div>`;
     o += `<div class="rw"><span>面数</span>${sg('k', [[1, '1面', e.k === 1], [2, '2面', e.k === 2]])}</div>`;
-    if (e.k === 2) { const cur = e.k2 != null && (e.t == null || e.k2 <= e.t) ? e.k2 : e.t; o += `<div class="rw"><span>うち2面</span><select data-k2sel="${e.key}" aria-label="2面を使った時間">${cur == null ? '<option value="">2面を使った時間</option>' : ''}${Array.from({ length: 24 }, (_, j) => (j + 1) * 15).filter(v => e.t == null || v <= e.t).map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${ft(v)}</option>`).join('')}</select></div>`; }
+    if (e.k === 2 && e.t != null) {
+      const b = e.k2 != null && e.k2 <= e.t ? e.k2 : e.t, a = e.t - b, opts = (from, to, cur) => Array.from({ length: (to - from) / 15 + 1 }, (_, j) => from + j * 15).map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${v ? ft(v) : 'なし'}</option>`).join('');
+      o += `<div class="rw"><span>1面</span><select data-k1sel="${e.key}" aria-label="1面だけ使った時間">${opts(0, e.t - 15, a)}</select></div>`;
+      o += `<div class="rw"><span>2面</span><select data-k2sel="${e.key}" aria-label="2面使った時間">${opts(15, e.t, b)}</select></div>`;
+    }
     o += `<div class="rw"><span>照明</span>${sg('ni', [[1, '照明あり', !!e.ni], [0, '照明なし', !e.ni]])}</div>`;
     if (e.ni) { const cur = e.lt != null && (e.t == null || e.lt <= e.t) ? e.lt : e.t; o += `<div class="rw"><span>時間</span><select data-lsel="${e.key}" aria-label="照明をつけていた時間">${cur == null ? '<option value="">照明をつけていた時間</option>' : ''}${Array.from({ length: 24 }, (_, j) => (j + 1) * 15).filter(v => e.t == null || v <= e.t).map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${ft(v)}</option>`).join('')}</select></div>`; }
     if (s.ppl) o += `<div class="rw"><span>人数</span><div class="pp"><div class="stp"><button data-k="${e.key}" data-f="p" data-v="${Math.max(1, e.p - 1)}" aria-label="減らす">−</button><b>${e.p}名</b><button data-k="${e.key}" data-f="p" data-v="${e.p + 1}" aria-label="増やす">＋</button></div><select data-csel="${e.key}" aria-label="担当したコーチ"><option value="">担当を選ぶ</option>${D.coaches.map(c => `<option${e.c === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div>`;
@@ -355,6 +359,7 @@ $('v').addEventListener('change', e => {
   if (view !== 'form' || !st) return;
   const t = e.target, f = q => st.entries.find(x => x.key === q);
   if (t.dataset.sel) { f(t.dataset.sel).t = t.value ? +t.value : null; delete st.err[t.dataset.sel]; rForm(); }
+  if (t.dataset.k1sel) { const it = f(t.dataset.k1sel), v = +t.value || 0, b = it.t - v; it.k2 = b >= it.t ? null : b; rForm(); }
   if (t.dataset.k2sel) { const it = f(t.dataset.k2sel), v = t.value ? +t.value : null; it.k2 = v != null && v === it.t ? null : v; rForm(); }
   if (t.dataset.lsel) { const it = f(t.dataset.lsel), v = t.value ? +t.value : null; it.lt = v != null && v === it.t ? null : v; rForm(); }
   if (t.dataset.csel) { f(t.dataset.csel).c = t.value; delete st.err[t.dataset.csel]; rForm(); }
@@ -485,7 +490,7 @@ async function doExport(m) {
   try { r = await api('export', { month: m }); } catch (e) { r = { ok: false }; }
   if (view !== 'sum') return;
   if (!r.ok) { show(`<div class="cen">${UPY('confused', 'うまく書き出せないみたい...', 1)}<span>${esc(r.message || '通信できる場所で、もう一度ためしてください。')}</span><button class="retry" data-back="1">利用状況に戻る</button></div>`); return; }
-  show(`<div class="cen">${UPY('left', `${mo}月分を書き出したよ！`, 1)}<div class="ucd" style="width:100%;text-align:left"><h3>${mo}月分の書き出し</h3><div class="ust"><div class="usv"><small>コマ数</small><b>${r.count}</b>コマ</div><div class="usv"><small>料金の合計</small><b style="font-size:20px">¥${Number(r.total).toLocaleString()}</b></div></div></div><button class="btn2" data-open="${esc(r.pdf)}">PDFで開く</button><button class="btn2" data-open="${esc(r.url)}">スプレッドシートで開く</button><button class="retry" data-back="1">利用状況に戻る</button></div>`);
+  show(`<div class="cen">${UPY('left', `${mo}月分を書き出したよ！`, 1)}<div class="ucd" style="width:100%;text-align:left"><h3>${mo}月分の書き出し</h3><div class="ust"><div class="usv"><small>コマ数</small><b>${r.count}</b>コマ</div><div class="usv"><small>料金の合計</small><b style="font-size:20px">¥${Number(r.total).toLocaleString()}</b></div></div></div>${r.url ? `<button class="btn2 ex" data-open="${esc(r.url)}">書き出したファイルを開く</button><span style="font-size:12px">ファイルに反映されるまで、少し時間がかかることがあります。1行目の「書き出した日時」で確かめてください。</span>` : '<span>書き出し用のファイルがまだ設定されていません。オーナーに確認してください。</span>'}<button class="retry" data-back="1">利用状況に戻る</button></div>`);
 }
 $('v').addEventListener('click', e => {
   if (view !== 'sum') return;
@@ -519,7 +524,7 @@ function mockApi(action, data) {
     Object.keys(MDB.day).filter(k => k.startsWith(m)).forEach(k => { const d = days[k] = days[k] || { rows: [] }; Object.assign(d, { none: MDB.day[k].none || null, memo: MDB.day[k].memo || '', shared: !!MDB.day[k].shared }); });
     return reply({ ok: true, me, today: t, slots, coaches: ['コーチA', 'コーチB', 'コーチC', 'コーチD'], notifyDays: [0, 1, 2, 3, 4, 5, 6], month: m, days, history: MDB.log.filter(l => l.k.startsWith(m)).slice().reverse() });
   }
-  if (action === 'export') return reply(me.manager ? { ok: true, month: data.month, count: MDB.rows.filter(r => r.date.startsWith(data.month)).length, total: 58817, url: 'https://example.com/', pdf: 'https://example.com/' } : { ok: false, message: '書き出しは管理者だけができます。' });
+  if (action === 'export') return reply(me.manager ? { ok: true, month: data.month, count: MDB.rows.filter(r => r.date.startsWith(data.month)).length, total: 58817, url: 'https://example.com/' } : { ok: false, message: '書き出しは管理者だけができます。' });
   if (action === 'save') {
     const k = data.date, rows = MDB.rows.filter(r => r.date === k), mine = me.admin ? rows : rows.filter(r => r.uid === me.uid), others = rows.filter(r => mine.indexOf(r) < 0);
     if (data.none && others.length) return reply({ ok: false, message: 'ほかの人の報告があるため、「コート利用なし」にはできません。' });
