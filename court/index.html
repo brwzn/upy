@@ -473,7 +473,7 @@ async function rSum() {
 let MDB = null;
 function mockApi(action, data) {
   const t = key(new Date()), as = Q.get('as') || 'a';
-  const users = { a: { uid: 'ua', name: 'メンバーA', admin: false }, b: { uid: 'ub', name: 'メンバーB', admin: false }, admin: { uid: 'uz', name: '管理者', admin: true } };
+  const users = { a: { uid: 'ua', name: 'メンバーA', admin: false }, b: { uid: 'ub', name: 'メンバーB', admin: false }, admin: { uid: 'uz', name: 'オーナー', admin: true, role: 'owner', manager: true } };
   const me = users[as] || users.a;
   if (!MDB) {
     MDB = { rows: [], day: {}, log: [] };
@@ -484,7 +484,7 @@ function mockApi(action, data) {
     MDB.day[k2] = { none: { name: 'メンバーA' } }; MDB.day[k3] = { shared: true, memo: '雨で途中終了' };
     MDB.log.push({ at: k3 + ' 20:40', who: 'メンバーA', a: '新規', k: k3, d: 'スクール（低）、スクール（高）' }, { at: k2 + ' 21:20', who: 'メンバーA', a: '新規', k: k2, d: 'コート利用なし' });
   }
-  const slots = [['en', 'スクール（園児）', 60, '1'], ['lo', 'スクール（低）', 90, '1,5,6', 2], ['hi', 'スクール（高）', 90, '1,5,6', 2], ['pl', '個人レッスン', 60, '5,6,0', 1, 1, 1], ['el1', 'エリート', 90, '0'], ['el2', 'エリート2nd', 90, '0'], ['el3', 'エリート3rd', 90, '0'], ['gk', 'GKスクール', 90, '1'], ['u10', 'academy U10', 90, '6,0'], ['u11', 'academy U11', 90, '6,0'], ['u12', 'academy U12', 90, '6,0'], ['sv', 'SV NAGOYA', 90, '6,0', 1, 0, 1], ['ev', 'イベント', 90, '', 1, 0, 1]]
+  const slots = [['en', 'スクール（園児）', 60, '1'], ['lo', 'スクール（低）', 90, '1,5,6', 2], ['hi', 'スクール（高）', 90, '1,5,6', 2], ['pl', '個人レッスン', 60, '5,6,0', 1, 1, 1], ['el1', 'エリート', 90, '0'], ['el2', 'エリート2nd', 90, '0'], ['el3', 'エリート3rd', 90, '0'], ['gk', 'GKスクール', 90, '1'], ['u10', 'academy U10', 90, '6,0'], ['u11', 'academy U11', 90, '6,0'], ['u12', 'academy U12', 90, '6,0'], ['sv', 'SV NAGOYA', 90, '6,0', 1, 0, 1], ['ev', 'イベント', 90, '', 1, 0, 1], ['sel', 'セレクション', 60, '']]
     .map(([id, n, tt, d, ks, ppl, mu], i) => ({ id, n, t: tt, k: 1, ks: ks || 1, d: d ? d.split(',').map(Number) : [], ppl: !!ppl, mu: !!mu, o: i + 1 }));
   const reply = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 350));
   if (action === 'load') {
@@ -515,7 +515,7 @@ function mockApi(action, data) {
 
 /* ===== 起動 ===== */
 (async function start() {
-  if (MOCK) $('mk').innerHTML = `<div class="mock">お試しモード（${esc({ a: 'メンバーA', b: 'メンバーB', admin: '管理者' }[Q.get('as') || 'a'] || 'メンバーA')}として表示中）。本物の記録には入りません</div>`;
+  if (MOCK) $('mk').innerHTML = `<div class="mock">お試しモード（${esc({ a: 'メンバーA', b: 'メンバーB', admin: 'オーナー' }[Q.get('as') || 'a'] || 'メンバーA')}として表示中）。本物の記録には入りません</div>`;
   try {
     if (!MOCK) {
       if (!window.liff) { $('tabs').hidden = true; center('LINEのメニューから開いてください', 'この画面は、UPYのトーク画面の「報告する」から開いたときに使えます。'); return; }
