@@ -247,7 +247,7 @@ $('tabs').addEventListener('click', e => {
 /* ===== 報告画面 ===== */
 function def(s, k) {
   const w = pd(k).getDay(), kd = (s.kd || {})[w];
-  return { id: s.id, t: s.t || null, k: kd ? kd.k : (w === 6 ? s.ks : s.k), k2: kd && kd.k2 ? kd.k2 : null, ni: false, lt: null, p: 1, c: '' };
+  return { id: s.id, t: s.t || null, k: kd ? kd.k : (w === 6 ? s.ks : s.k), k2: kd && kd.k2 ? kd.k2 : null, ni: !!s.ni0, lt: null, p: 1, c: '' };
 }
 async function openForm(k) {
   if (!D.months[k.slice(0, 7)]) {
@@ -473,13 +473,13 @@ async function rSum() {
     const tag = s === 'ok' ? `${rows.length}コマ・${hr(dm)}h` : s === 'no' ? '利用なし' : s === 'miss' ? '未報告' : '予定';
     list += `<button class="udy" data-go="${k}"><span class="udt">${lbl(k)}<span class="utg ${s === 'ok' ? '' : s}">${tag}</span></span>${rows.map(sumRow).join('')}${dd.memo ? `<span class="uln m"><span>メモ：${esc(dd.memo)}</span></span>` : ''}</button>`;
   }
-  let h = UPY('right', cur ? '今月はこんな感じだよ' : `${mo}月はこんな感じだったよ`) + `<div class="mh"><button data-mv="-1" aria-label="前の月">‹</button><b>${y}年${mo}月</b><button data-mv="1" aria-label="次の月">›</button></div>`;
+  let h = UPY('right', cur ? '今月はこんな感じだよ' : month > D.today.slice(0, 7) ? `${mo}月はまだこれからだよ` : `${mo}月はこんな感じだったよ`) + `<div class="mh"><button data-mv="-1" aria-label="前の月">‹</button><b>${y}年${mo}月</b><button data-mv="1" aria-label="次の月">›</button></div>`;
   h += `<div class="ucd"><h3>${cur ? '今月' : mo + '月'}の利用状況${cur ? `<small>${esc(lbl(D.today).replace(/（.）/, ''))}時点</small>` : ''}</h3><div class="ust">`
     + `<div class="usv"><small>利用した日数</small><b>${used}</b>日</div><div class="usv"><small>コマ数</small><b>${koma}</b>コマ</div>`
     + `<div class="usv"><small>利用時間</small><b>${hr(mins)}</b>時間</div><div class="usv"><small>照明利用時間</small><b>${hr(light)}</b>時間</div></div></div>`;
   if (miss.length) h += `<div class="ucd ms0"><h3>未報告の日　${miss.length}日</h3><p>${miss.map(k => esc(lbl(k))).join('、')}</p></div>`;
   h += `<div class="ucd"><h3>${mo}月一覧<small>日付を押すと詳しく</small></h3>${list || '<p class="uem">この月の記録はまだありません</p>'}</div>`;
-  if (D.me.manager) h += `<button class="btn2 ex" data-exp="${month}">${mo}月分を書き出す</button><p class="uem" style="font-size:12px">管理者だけに表示されています</p>`;
+  if (D.me.manager && month <= D.today.slice(0, 7)) h += `<button class="btn2 ex" data-exp="${month}">${mo}月分を書き出す</button><p class="uem" style="font-size:12px">管理者だけに表示されています</p>`;
   show(h);
 }
 
@@ -521,7 +521,7 @@ function mockApi(action, data) {
     MDB.log.push({ at: k3 + ' 20:40', who: 'メンバーA', a: '新規', k: k3, d: 'スクール（低）、スクール（高）' }, { at: k2 + ' 21:20', who: 'メンバーA', a: '新規', k: k2, d: 'コート利用なし' });
   }
   const slots = [['en', 'スクール（園児）', 60, '1'], ['lo', 'スクール（低）', 90, '1,5,6', 2], ['hi', 'スクール（高）', 90, '1,5,6', 2], ['pl', '個人レッスン', 60, '5,6,0', 1, 1, 1], ['el1', 'エリート', 90, '0'], ['el2', 'エリート2nd', 90, '0'], ['el3', 'エリート3rd', 90, '0'], ['gk', 'GKスクール', 90, '1'], ['u10', 'academy U10', 90, '6,0'], ['u11', 'academy U11', 90, '6,0'], ['u12', 'academy U12', 90, '6,0'], ['sv', 'SV NAGOYA', 90, '6,0', 1, 0, 1], ['ev', 'イベント', 90, '', 1, 0, 1], ['sel', 'セレクション', 60, '']]
-    .map(([id, n, tt, d, ks, ppl, mu], i) => ({ id, n, t: tt, k: 1, ks: ks || 1, d: d ? d.split(',').map(Number) : [], ppl: !!ppl, mu: !!mu, o: i + 1, kd: id === 'hi' ? { 1: { k: 2, k2: 60 } } : {} }));
+    .map(([id, n, tt, d, ks, ppl, mu], i) => ({ id, n, t: tt, k: 1, ks: ks || 1, d: d ? d.split(',').map(Number) : [], ppl: !!ppl, mu: !!mu, o: i + 1, kd: id === 'hi' ? { 1: { k: 2, k2: 60 } } : {}, ni0: ['hi', 'gk', 'el1', 'el2', 'el3', 'sel'].indexOf(id) >= 0 }));
   const reply = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 350));
   if (action === 'load') {
     const m = data.month || t.slice(0, 7), days = {};
